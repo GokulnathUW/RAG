@@ -8,6 +8,7 @@ from pathlib import Path
 from rag.ingest.reader import RawDocument
 from rag.ingest.tokenizer import decode, encode
 from rag.settings import CHUNK_OVERLAP_TOKENS, CHUNK_SIZE_TOKENS
+from rag.types import Text
 
 
 @dataclass(frozen=True)
@@ -16,7 +17,7 @@ class TextChunk:
 
     source_path: Path
     chunk_index: int
-    text: str
+    text: Text
 
 
 def chunk_token_ids(

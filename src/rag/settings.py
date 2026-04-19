@@ -69,9 +69,8 @@ HF_GENERATOR_MAX_NEW_TOKENS = _int_from_env("HF_GENERATOR_MAX_NEW_TOKENS", 512)
 HF_GENERATOR_DEVICE = _str_from_env("HF_GENERATOR_DEVICE", "auto")
 HF_GENERATOR_TEMPERATURE = _float_from_env("HF_GENERATOR_TEMPERATURE", 0.2)
 
-# Embeddings (sentence-transformers; PLANNING.md baseline)
-EMBEDDING_MODEL      = _str_from_env("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
-EMBEDDING_BATCH_SIZE = _int_from_env("EMBEDDING_BATCH_SIZE", 32)
+# Tokenizer id for chunk sizing (align with MiniLM family; Chroma uses its own default ONNX embedder)
+EMBEDDING_MODEL = _str_from_env("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 
 # Chunking (PLANNING.md baseline)
 CHUNK_SIZE_TOKENS    = _int_from_env("CHUNK_SIZE_TOKENS", 512)

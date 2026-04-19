@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rag.settings import RETRIEVAL_TOP_K
+from rag.types import Text
 from rag.vectorstore.chroma import get_collection
 
 
@@ -16,14 +17,14 @@ class RetrievedChunk:
     record_id: str
     """Stable Chroma row id (same value used at upsert)."""
 
-    text: str
+    text: Text
     source_path: Path
     chunk_index: int
     distance: float | None
 
 
 def retrieve(
-    query: str,
+    query: Text,
     *,
     top_k: int | None = None,
     persist_directory: Path | None = None,
