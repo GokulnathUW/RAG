@@ -1,41 +1,103 @@
-"""Retrieve relevant chunks for a user query (PLANNING §2)."""
+"""Retrieve relevant chunks for a user query via Snowflake vector search."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
 
-from rag.settings import RETRIEVAL_TOP_K
+from snowflake.snowpark import Session
+
+from rag.settings import (
+    CORTEX_EMBEDDING_MODEL,
+    RETRIEVAL_TOP_K,
+    SNOWFLAKE_DATABASE,
+    SNOWFLAKE_RAG_CHUNKS_TABLE,
+    SNOWFLAKE_SCHEMA,
+)
+from rag.snowflake_session import ensure_session_context, get_snowflake_session_parameters
 from rag.types import Text
-from rag.vectorstore.chroma import get_collection
 
 
 @dataclass(frozen=True)
 class RetrievedChunk:
-    """One raw chunk returned from the vector store (PLANNING 2.3)."""
+    """One chunk row from the Snowflake RAG table."""
 
     record_id: str
-    """Stable Chroma row id (same value used at upsert)."""
+    """Stable id: {SOURCE_PATH}#{CHUNK_INDEX}."""
 
     text: Text
     source_path: Path
     chunk_index: int
     distance: float | None
+    """1 - cosine_similarity so smaller values mean closer matches (similar to distance metrics)."""
+
+
+def _sql_str(s: str) -> str:
+    return "'" + s.replace("'", "''") + "'"
+
+
+def _chunks_table_fqn(table: str) -> str:
+    def q(x: str) -> str:
+        t = x.strip()
+        return '"' + t.replace('"', '""') + '"'
+
+    return ".".join(
+        q(x) for x in (SNOWFLAKE_DATABASE.strip(), SNOWFLAKE_SCHEMA.strip(), table.strip())
+    )
+
+
+def _run_retrieval_sql(
+    session: Session,
+    query_text: str,
+    top_k: int,
+    table: str,
+    embed_model: str,
+) -> list[RetrievedChunk]:
+    """Execute VECTOR_COSINE_SIMILARITY + AI_EMBED against the chunks table."""
+    fqn = _chunks_table_fqn(table)
+    model_sql = _sql_str(embed_model)
+    query_sql = _sql_str(query_text)
+    sql = f"""
+    SELECT
+      CHUNK_INDEX,
+      SOURCE_PATH,
+      TEXT,
+      VECTOR_COSINE_SIMILARITY(EMBEDDING, AI_EMBED({model_sql}, {query_sql})) AS SIMILARITY
+    FROM {fqn}
+    ORDER BY SIMILARITY DESC
+    LIMIT {int(top_k)}
+    """
+    rows = session.sql(sql).collect() or []
+    out: list[RetrievedChunk] = []
+    for row in rows:
+        chunk_index = int(row[0])
+        source_path = str(row[1] or "")
+        text = str(row[2] or "")
+        similarity = float(row[3])
+        distance = max(0.0, 1.0 - similarity)
+        rid = f"{source_path}#{chunk_index}"
+        out.append(
+            RetrievedChunk(
+                record_id=rid,
+                text=text,
+                source_path=Path(source_path) if source_path else Path(),
+                chunk_index=chunk_index,
+                distance=distance,
+            )
+        )
+    return out
 
 
 def retrieve(
     query: Text,
     *,
     top_k: int | None = None,
-    persist_directory: Path | None = None,
-    collection_name: str | None = None,
+    table: str | None = None,
+    embed_model: str | None = None,
 ) -> list[RetrievedChunk]:
     """
-    Retrieval pipeline for PLANNING steps 2.1–2.3.
-
-    2.1 — Take the user ``query`` as input (non-empty after stripping).
-    2.2 — Run vector search for the top-``k`` neighbors (Chroma embeds the query).
-    2.3 — Return the stored raw chunk text (and metadata) for those hits.
+    Embed query with Cortex AI_EMBED and return the top-k rows by VECTOR_COSINE_SIMILARITY
+    to EMBEDDING in the chunks table.
     """
     q = query.strip()
     if not q:
@@ -45,45 +107,12 @@ def retrieve(
     if k < 1:
         raise ValueError("top_k must be at least 1")
 
-    collection = get_collection(
-        persist_directory=persist_directory,
-        collection_name=collection_name,
-        reset=False,
-    )
+    tbl = (table or SNOWFLAKE_RAG_CHUNKS_TABLE).strip()
+    model = (embed_model or CORTEX_EMBEDDING_MODEL).strip()
 
-    raw = collection.query(
-        query_texts=[q],
-        n_results=k,
-        include=["documents", "metadatas", "distances"],
-    )
-
-    ids = raw.get("ids") or []
-    if not ids or not ids[0]:
-        return []
-
-    out: list[RetrievedChunk] = []
-    docs = (raw.get("documents") or [[]])[0]
-    metas = (raw.get("metadatas") or [[]])[0]
-    dists = (raw.get("distances") or [[]])[0]
-
-    for i in range(len(ids[0])):
-        rid = str(ids[0][i])
-        text = docs[i] if i < len(docs) else ""
-        meta = metas[i] if i < len(metas) else None
-        dist = dists[i] if i < len(dists) else None
-        sp = (meta or {}).get("source_path", "")
-        ci = (meta or {}).get("chunk_index", 0)
-        try:
-            chunk_index = int(ci)
-        except (TypeError, ValueError):
-            chunk_index = 0
-        out.append(
-            RetrievedChunk(
-                record_id=rid,
-                text=text or "",
-                source_path=Path(sp) if sp else Path(),
-                chunk_index=chunk_index,
-                distance=float(dist) if dist is not None else None,
-            )
-        )
-    return out
+    session = Session.builder.configs(get_snowflake_session_parameters()).create()
+    try:
+        ensure_session_context(session)
+        return _run_retrieval_sql(session, q, k, tbl, model)
+    finally:
+        session.close()

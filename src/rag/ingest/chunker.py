@@ -7,10 +7,17 @@ from pathlib import Path
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter  # pyright: ignore[reportMissingImports]
 
-from rag.ingest.reader import RawDocument
 from rag.ingest.tokenizer import encode
 from rag.settings import CHUNK_OVERLAP_TOKENS, CHUNK_SIZE_TOKENS
 from rag.types import Text
+
+
+@dataclass(frozen=True)
+class RawDocument:
+    """Source path + cleaned text (for chunking; paths may be stage-relative Paths)."""
+
+    source_path: Path
+    text: str
 
 
 @dataclass(frozen=True)
@@ -76,7 +83,7 @@ def chunk_documents(
     chunk_size: int | None = None,
     overlap: int | None = None,
 ) -> list[TextChunk]:
-    """Chunk each document; ``chunk_index`` is per source file (0-based)."""
+    """Chunk each document; chunk_index is per source file (0-based)."""
     result: list[TextChunk] = []
     for doc in documents:
         result.extend(chunk_document(doc, chunk_size=chunk_size, overlap=overlap))

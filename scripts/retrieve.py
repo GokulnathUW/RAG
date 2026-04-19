@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Validate retrieval: run a query against Chroma and print top-k chunks.
+"""Validate retrieval: run a query against the Snowflake chunks table and print top-k rows.
 
 Run from repo root::
 
     PYTHONPATH=src python scripts/retrieve.py "What is the take-home assignment?" -k 3
 
-Uses the same Chroma path and collection as ingest (see ``.env``).
+Uses SNOWFLAKE_* and SNOWFLAKE_RAG_CHUNKS_TABLE from .env (see .env.example).
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ def main() -> None:
     print(f"retrieved: {len(chunks)} chunk(s)\n")
 
     if not chunks:
-        print("(no results — is the collection empty? run scripts/ingest.py first.)")
+        print("(no results — is the table empty? run scripts/upload_chunks.py first.)")
         return
 
     for i, ch in enumerate(chunks):

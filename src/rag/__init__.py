@@ -1,6 +1,4 @@
 from rag.settings import (
-    CHROMA_COLLECTION_NAME,
-    CHROMA_PERSIST_DIR,
     CHUNK_OVERLAP_TOKENS,
     CHUNK_SIZE_TOKENS,
     CONTEXT_CHUNK_SEPARATOR,
@@ -17,8 +15,6 @@ from rag.settings import (
 )
 
 __all__ = [
-    "CHROMA_COLLECTION_NAME",
-    "CHROMA_PERSIST_DIR",
     "CHUNK_OVERLAP_TOKENS",
     "CHUNK_SIZE_TOKENS",
     "CONTEXT_CHUNK_SEPARATOR",

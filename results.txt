@@ -1,0 +1,5 @@
+--- line 3 ---
+query: What is stage 1 of the interview process?
+chunk_index: 0, 5
+response:
+" Stage 1 of the interview process is not explicitly mentioned in the retrieved excerpts. However, based on the information provided, the interview process has seven stages, some of which are remote and some are onsite. The stages are designed to surface specific signals and give a well-rounded picture of the candidate as an engineer and colleague. The process includes various aspects such as AI tools, homework, honesty, and the onsite stage. The guide aims to be transparent and fair, challenging the candidates to show their best work."

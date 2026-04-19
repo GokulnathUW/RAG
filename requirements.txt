@@ -1,4 +1,5 @@
-chromadb
+snowflake-snowpark-python[pandas]>=1.15.0
+snowflake-connector-python>=3.10.0
 langchain-core>=0.3
 langchain-community>=0.3
 langchain-text-splitters>=0.3

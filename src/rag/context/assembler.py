@@ -1,14 +1,11 @@
-"""Assemble system + retrieved context + user query for the generator (PLANNING §3)."""
+"""Assemble one text prompt for Cortex AI_COMPLETE from retrieved chunks + user query."""
 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 from rag.retrieval.retriever import RetrievedChunk
 from rag.settings import CONTEXT_CHUNK_SEPARATOR
-
-# --- Defaults (override per call or wire from env later if needed) ---
 
 DEFAULT_SYSTEM_PROMPT = """You are a helpful assistant answering questions using retrieved document excerpts.
 
@@ -29,7 +26,7 @@ def format_retrieved_context(
     separator: str | None = None,
     include_source_headers: bool = True,
 ) -> str:
-    """PLANNING 3.1 — join chunk texts with a separator; optional source labels."""
+    """Join chunk texts with a separator; optional source labels."""
     sep = separator if separator is not None else CONTEXT_CHUNK_SEPARATOR
     if not chunks:
         return "(No relevant excerpts were retrieved.)"
@@ -45,15 +42,7 @@ def format_retrieved_context(
     return sep.join(blocks)
 
 
-@dataclass(frozen=True)
-class RAGPrompt:
-    """Chat-shaped prompt: system instructions + user message (context + query + instruction)."""
-
-    system: str
-    user: str
-
-
-def build_rag_prompt(
+def build_generation_prompt(
     query: str,
     chunks: Sequence[RetrievedChunk],
     *,
@@ -62,14 +51,9 @@ def build_rag_prompt(
     query_prefix: str | None = None,
     response_instruction: str | None = None,
     include_source_headers: bool = True,
-) -> RAGPrompt:
+) -> str:
     """
-    PLANNING 3.1–3.3: concatenate chunks, add query prefix, add response instruction.
-
-    Layout of ``user``:
-    1. Retrieved context (chunks separated by ``CONTEXT_CHUNK_SEPARATOR``)
-    2. Query section: ``query_prefix`` + user query
-    3. Closing instruction for the model
+    Single string prompt for AI_COMPLETE: instructions, retrieved excerpts, then the user question.
     """
     q = query.strip()
     if not q:
@@ -85,35 +69,10 @@ def build_rag_prompt(
         include_source_headers=include_source_headers,
     )
 
-    user_content = (
+    return (
+        f"{sys_p}\n\n"
+        f"---\n\n"
         f"Retrieved excerpts:\n\n{context_block}\n\n"
         f"{qp}:\n{q}\n\n"
         f"{ri}"
     )
-    return RAGPrompt(system=sys_p, user=user_content)
-
-
-def build_chat_messages(
-    query: str,
-    chunks: Sequence[RetrievedChunk],
-    *,
-    system_prompt: str | None = None,
-    chunk_separator: str | None = None,
-    query_prefix: str | None = None,
-    response_instruction: str | None = None,
-    include_source_headers: bool = True,
-) -> list[dict[str, str]]:
-    """Return OpenAI Chat Completions-style messages: system + user."""
-    p = build_rag_prompt(
-        query,
-        chunks,
-        system_prompt=system_prompt,
-        chunk_separator=chunk_separator,
-        query_prefix=query_prefix,
-        response_instruction=response_instruction,
-        include_source_headers=include_source_headers,
-    )
-    return [
-        {"role": "system", "content": p.system},
-        {"role": "user", "content": p.user},
-    ]

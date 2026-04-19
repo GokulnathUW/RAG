@@ -4,10 +4,6 @@
 .pytest_cache/
 .cursor/
 
-# Local Chroma DB (rebuild with scripts/ingest.py)
-data/chroma/**
-!data/chroma/.gitkeep
-
 # Raw documents (add locally; not pushed)
 data/raw/**
 !data/raw/.gitkeep

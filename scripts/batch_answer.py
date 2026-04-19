@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Run RAG + Hugging Face generator for each line in a query file.
+"""Run RAG + Cortex ``AI_COMPLETE`` for each non-empty line in a UTF-8 file.
 
-For every non-empty line: retrieve → ``build_chat_messages`` → ``generate_completion``.
-Prints the model answer and the ordered list of Chroma **record IDs** (no chunk body).
+For each line: retrieve → ``build_generation_prompt`` → ``generate_completion``.
 
-Progress (tqdm + step lines) goes to **stderr**; the final report goes to **stdout**.
+Prints **query**, **chunk_index** (retrieved chunks, in order), and **response** to stdout.
 
-Run from repo root::
+::
 
     PYTHONPATH=src python scripts/batch_answer.py queries.txt
     PYTHONPATH=src python scripts/batch_answer.py queries.txt -k 4 -o results.txt
 
-Lines starting with ``#`` (after strip) are skipped.
+Lines that are empty or start with ``#`` (after strip) are skipped.
 """
 
 from __future__ import annotations
@@ -25,41 +24,34 @@ _SRC = _ROOT / "src"
 if _SRC.is_dir() and str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from tqdm import tqdm  # noqa: E402
-
-from rag.context import build_chat_messages  # noqa: E402
+from rag.context import build_generation_prompt  # noqa: E402
 from rag.generation import generate_completion  # noqa: E402
 from rag.retrieval import retrieve  # noqa: E402
 from rag.settings import RETRIEVAL_TOP_K  # noqa: E402
 
 
-def _log(msg: str) -> None:
-    """Progress lines on stderr so stdout stays clean for the report."""
-    print(msg, file=sys.stderr, flush=True)
-
-
-def _run_one_verbose(query: str, top_k: int | None) -> tuple[str, list[str]]:
-    """Retrieve → prompt → generate with stderr progress."""
-    _log("  … retrieval (vector search + chunk texts)")
+def run_one(query: str, *, top_k: int | None) -> tuple[str, list[int]]:
+    """Return (answer text, chunk_index values for retrieved chunks in order)."""
     chunks = retrieve(query, top_k=top_k)
-    n = len(chunks)
-    _log(f"  ✓ retrieval done — {n} chunk(s)")
+    indices = [c.chunk_index for c in chunks]
+    prompt = build_generation_prompt(query, chunks)
+    answer = generate_completion(prompt)
+    return answer, indices
 
-    _log("  … building chat prompt (context + query)")
-    messages = build_chat_messages(query, chunks)
-    _log("  ✓ prompt built")
 
-    _log("  … LLM generation (this may take a while)")
-    answer = generate_completion(messages)
-    _log("  ✓ generation done")
-
-    ids_in_order = [ch.record_id for ch in chunks]
-    return answer, ids_in_order
+def format_block(line_num: int, query: str, indices: list[int], answer: str) -> str:
+    idx_line = ", ".join(str(i) for i in indices) if indices else "(none)"
+    return (
+        f"--- line {line_num} ---\n"
+        f"query: {query}\n"
+        f"chunk_index: {idx_line}\n"
+        f"response:\n{answer}\n"
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Batch RAG answers from a file (one query per line).",
+        description="Batch RAG: one query per line → retrieve → Cortex generation.",
     )
     parser.add_argument(
         "queries_file",
@@ -79,13 +71,7 @@ def main() -> None:
         "--output",
         type=Path,
         default=None,
-        help="Write the same text that would go to stdout (default: print only).",
-    )
-    parser.add_argument(
-        "-q",
-        "--quiet",
-        action="store_true",
-        help="Suppress tqdm bar and step logs (errors still print).",
+        help="Write the same report as stdout to this file.",
     )
     args = parser.parse_args()
 
@@ -93,76 +79,29 @@ def main() -> None:
         print(f"Not a file: {args.queries_file}", file=sys.stderr)
         sys.exit(1)
 
-    text = args.queries_file.read_text(encoding="utf-8", errors="replace")
-    lines = text.splitlines()
-
+    raw_lines = args.queries_file.read_text(encoding="utf-8", errors="replace").splitlines()
     work: list[tuple[int, str]] = []
-    for line_num, raw in enumerate(lines, start=1):
+    for line_num, raw in enumerate(raw_lines, start=1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
         work.append((line_num, line))
 
-    out_lines: list[str] = []
-    k_eff = args.top_k if args.top_k is not None else RETRIEVAL_TOP_K
-
-    iterator: list[tuple[int, str]] | tqdm = work
-    if not args.quiet:
-        iterator = tqdm(
-            work,
-            desc="batch_answer",
-            unit="query",
-            file=sys.stderr,
-            leave=True,
-        )
-
-    for line_num, line in iterator:
-        if not args.quiet:
-            tqdm.write("", file=sys.stderr)
-            tqdm.write(f"── Query line {line_num}: {line[:80]}{'…' if len(line) > 80 else ''}", file=sys.stderr)
-
-        block: list[str] = []
-        block.append("=" * 72)
-        block.append(f"Line {line_num} | query: {line!r}")
-        block.append("-" * 72)
-
+    blocks: list[str] = []
+    for line_num, query in work:
         try:
-            if args.quiet:
-                chunks = retrieve(line, top_k=args.top_k)
-                ids_in_order = [ch.record_id for ch in chunks]
-                messages = build_chat_messages(line, chunks)
-                answer = generate_completion(messages)
-            else:
-                answer, ids_in_order = _run_one_verbose(line, args.top_k)
-        except ValueError as e:
-            block.append(f"Error: {e}")
-            block.append("")
-            out_lines.extend(block)
-            if not args.quiet:
-                tqdm.write(f"  ✗ {e}", file=sys.stderr)
-            continue
+            answer, indices = run_one(query, top_k=args.top_k)
         except Exception as e:
-            block.append(f"Error ({type(e).__name__}): {e}")
-            block.append("")
-            out_lines.extend(block)
-            if not args.quiet:
-                tqdm.write(f"  ✗ {type(e).__name__}: {e}", file=sys.stderr)
+            blocks.append(
+                f"--- line {line_num} ---\n"
+                f"query: {query}\n"
+                f"chunk_index: (error)\n"
+                f"response:\nError ({type(e).__name__}): {e}\n"
+            )
             continue
+        blocks.append(format_block(line_num, query, indices, answer))
 
-        block.append("Answer:")
-        block.append(answer)
-        block.append("")
-        block.append(f"Chunk record IDs (retrieval order, 1 = most relevant; top_k={k_eff}):")
-        if not ids_in_order:
-            block.append("  (none — empty retrieval; ingest data or widen query.)")
-        else:
-            for rank, rid in enumerate(ids_in_order, start=1):
-                block.append(f"  {rank}. {rid}")
-        block.append("")
-        out_lines.extend(block)
-
-    report = "\n".join(out_lines).rstrip() + "\n"
-
+    report = "\n".join(blocks).rstrip() + ("\n" if blocks else "")
     sys.stdout.write(report)
     if args.output is not None:
         args.output.write_text(report, encoding="utf-8")

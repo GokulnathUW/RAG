@@ -3,9 +3,8 @@ from pathlib import Path
 import pytest
 
 from rag.ingest import chunker as chunker_mod
-from rag.ingest.chunker import chunk_document
+from rag.ingest.chunker import RawDocument, chunk_document
 from rag.ingest.cleaner import clean_text, strip_repeated_page_header_footer
-from rag.ingest.reader import RawDocument, iter_documents, read_document
 
 
 def test_clean_text_normalizes_whitespace() -> None:
@@ -25,27 +24,6 @@ def test_strip_repeated_page_header_footer() -> None:
     out = strip_repeated_page_header_footer(pages)
     assert "Company Inc" not in "\n".join(out)
     assert "Page 1 body" in out[0] and "Page 2 body" in out[1]
-
-
-def test_read_text_file(tmp_path: Path) -> None:
-    f = tmp_path / "note.txt"
-    f.write_text("  line  one  \n\n  two  \n", encoding="utf-8")
-    doc = read_document(f)
-    assert isinstance(doc, RawDocument)
-    assert doc.text == "line one\n\ntwo"
-
-
-def test_iter_documents_skips_unsupported(tmp_path: Path) -> None:
-    (tmp_path / "a.txt").write_text("a", encoding="utf-8")
-    (tmp_path / "b.bin").write_bytes(b"\x00")
-    docs = iter_documents(tmp_path)
-    assert len(docs) == 1
-    assert docs[0].text == "a"
-
-
-def test_iter_documents_missing_dir(tmp_path: Path) -> None:
-    missing = tmp_path / "nope"
-    assert iter_documents(missing) == []
 
 
 def test_chunk_document_splits_long_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
