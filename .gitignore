@@ -8,6 +8,14 @@
 data/chroma/**
 !data/chroma/.gitkeep
 
+# Raw documents (add locally; not pushed)
+data/raw/**
+!data/raw/.gitkeep
+
+# Local query lists and run output
+my_queries.txt
+out.txt
+
 __pycache__/
 *.py[cod]
 *.egg-info/
