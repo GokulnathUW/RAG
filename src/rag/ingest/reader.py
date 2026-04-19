@@ -1,9 +1,11 @@
-"""Read documents from ``data/raw`` (or a given directory) and return cleaned text."""
+"""Load documents from ``data/raw`` via LangChain loaders; apply existing clean/strip steps."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+
+from langchain_community.document_loaders import PyMuPDFLoader, TextLoader  # pyright: ignore[reportMissingImports]
 
 from rag.ingest.cleaner import clean_text, strip_repeated_page_header_footer
 from rag.settings import DATA_RAW_DIR
@@ -20,31 +22,22 @@ class RawDocument:
     text: str
 
 
-def _read_text_file(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="replace")
-
-
-def _read_pdf_pages(path: Path) -> list[str]:
-    import fitz  # PyMuPDF  # pyright: ignore[reportMissingImports]
-
-    doc = fitz.open(path)
-    try:
-        return [page.get_text("text") for page in doc]
-    finally:
-        doc.close()
-
-
 def read_document(path: Path) -> RawDocument:
-    """Read a single file and return cleaned text."""
-    suffix = path.suffix.lower()
+    """Read a single file with LangChain loaders and return cleaned text."""
+    resolved = path.resolve()
+    suffix = resolved.suffix.lower()
     if suffix in _TEXT_EXTENSIONS:
-        raw = _read_text_file(path)
-        return RawDocument(path.resolve(), clean_text(raw))
+        loader = TextLoader(str(resolved), autodetect_encoding=True)
+        docs = loader.load()
+        raw = "\n\n".join(d.page_content for d in docs) if docs else ""
+        return RawDocument(resolved, clean_text(raw))
     if suffix == _PDF_EXTENSION:
-        pages = _read_pdf_pages(path)
+        loader = PyMuPDFLoader(str(resolved))
+        page_docs = loader.load()
+        pages = [d.page_content for d in page_docs]
         pages = strip_repeated_page_header_footer(pages)
         joined = "\n\n".join(pages)
-        return RawDocument(path.resolve(), clean_text(joined))
+        return RawDocument(resolved, clean_text(joined))
     raise ValueError(f"Unsupported document type: {path}")
 
 

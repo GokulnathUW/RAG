@@ -1,5 +1,5 @@
 # Import ingest submodules only (avoid circular imports with chunker).
-from rag.ingest.chunker import TextChunk, chunk_document, chunk_documents, chunk_token_ids
+from rag.ingest.chunker import TextChunk, chunk_document, chunk_documents
 from rag.ingest.cleaner import clean_text, strip_repeated_page_header_footer
 from rag.ingest.reader import RawDocument, iter_documents, read_document
 from rag.ingest.tokenizer import decode, encode
@@ -14,7 +14,6 @@ __all__ = [
     "TextChunk",
     "chunk_document",
     "chunk_documents",
-    "chunk_token_ids",
     "clean_text",
     "decode",
     "encode",

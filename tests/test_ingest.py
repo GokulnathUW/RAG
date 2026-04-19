@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from rag.ingest import chunker as chunker_mod
-from rag.ingest.chunker import chunk_document, chunk_token_ids
+from rag.ingest.chunker import chunk_document
 from rag.ingest.cleaner import clean_text, strip_repeated_page_header_footer
 from rag.ingest.reader import RawDocument, iter_documents, read_document
 
@@ -48,39 +48,31 @@ def test_iter_documents_missing_dir(tmp_path: Path) -> None:
     assert iter_documents(missing) == []
 
 
-def test_chunk_token_ids_sliding_window() -> None:
-    # 600 ids → windows [0:512], [462:600] with size=512, overlap=50, stride=462
-    ids = list(range(600))
-    windows = chunk_token_ids(ids, chunk_size=512, overlap=50)
-    assert len(windows) == 2
-    assert windows[0] == list(range(512))
-    assert windows[1] == list(range(462, 600))
-
-
-def test_chunk_token_ids_empty() -> None:
-    assert chunk_token_ids([], chunk_size=512, overlap=50) == []
-
-
 def test_chunk_document_splits_long_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Avoid downloading the HF tokenizer in CI/sandbox by stubbing encode/decode."""
+    """Avoid downloading the HF tokenizer in CI/sandbox by stubbing token length."""
 
     def fake_encode(text: str) -> list[int]:
         return list(range(len(text)))
 
-    def fake_decode(ids: list[int]) -> str:
-        return "x" * len(ids)
-
     monkeypatch.setattr(chunker_mod, "encode", fake_encode)
-    monkeypatch.setattr(chunker_mod, "decode", fake_decode)
 
     doc = RawDocument(
         source_path=tmp_path / "x.txt",
         text="word " * 2000,
     )
-    ids = fake_encode(doc.text)
-    windows = chunk_token_ids(ids, chunk_size=512, overlap=50)
-    assert all(len(w) <= 512 for w in windows)
     chunks = chunk_document(doc, chunk_size=512, overlap=50)
     assert len(chunks) >= 2
     assert all(c.source_path == doc.source_path for c in chunks)
     assert all(c.chunk_index == i for i, c in enumerate(chunks))
+    assert all(len(fake_encode(c.text)) <= 512 for c in chunks)
+
+
+def test_chunk_document_overlap_too_large(tmp_path: Path) -> None:
+    doc = RawDocument(source_path=tmp_path / "x.txt", text="hello")
+    with pytest.raises(ValueError, match="overlap"):
+        chunk_document(doc, chunk_size=100, overlap=100)
+
+
+def test_chunk_document_empty_text(tmp_path: Path) -> None:
+    doc = RawDocument(source_path=tmp_path / "x.txt", text="   \n  ")
+    assert chunk_document(doc) == []
