@@ -1,0 +1,16 @@
+.env
+
+.sf/
+.pytest_cache/
+.cursor/
+
+# Local Chroma DB (rebuild with scripts/ingest.py)
+data/chroma/**
+!data/chroma/.gitkeep
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/

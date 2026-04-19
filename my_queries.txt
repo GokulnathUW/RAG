@@ -1,0 +1,8 @@
+# Sample queries for scripts/batch_answer.py (one query per line; # lines are skipped)
+
+What is stage 1 of the interview process?
+What should I prepare for the take-home assignment?
+Are AI coding tools allowed during the interviews?
+What happens in the hiring manager conversation?
+Where is the onsite?
+How long is stage 2?

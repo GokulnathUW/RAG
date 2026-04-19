@@ -1,0 +1,90 @@
+========================================================================
+Line 3 | query: 'What is stage 1 of the interview process?'
+------------------------------------------------------------------------
+Answer:
+Stage 1 of the interview process is the first stage of the Snowflake Applied AI Interview Guide. It is designed to assess the candidate's programming fundamentals, including their understanding of basic programming concepts, such as variables, functions, and loops. The candidate is also expected to have a solid understanding of the language of choice, such as Python or Java, and to be able to write clean, readable code that handles edge cases thoughtfully. The candidate is also expected to have a clear narration of their thinking, which is demonstrated through roleplaying and debriefing. The candidate is encouraged to bring their laptop and use their usual ai coding tools, such as claude code, cursor, copilot, etc. The candidate is expected to narrate their thinking out loud and the interviewer is watching how they work, not just what they ship.
+
+Chunk record IDs (retrieval order, 1 = most relevant; top_k=3):
+  1. e0d9a32c6ebcae695ef6c571b3a8c3d54fa50a8c554bdbacfcd2fd61ee3592b8
+  2. 73821936bb38ea0ca45d72314af372194237fde9782b719f3d186931264241b3
+  3. c7f750089024ac9f899b366f3709fe2cec0d59f823af0839635880c89efaa061
+
+========================================================================
+Line 4 | query: 'What should I prepare for the take-home assignment?'
+------------------------------------------------------------------------
+Answer:
+To prepare for the take-home assignment, you should review the provided materials and scenarios, such as the Snowflake Applied AI_  Interview Guide. This will help you understand the interview process and what to expect during the session. You should also practice writing code by hand without autocomplete, and think about edge cases and error handling as you work. You should also think about how you think it went, so reflect honestly. Additionally, you should prepare thoughtful questions and be honest about your own working style and what you need to do your best work. Finally, invest in the tools you'd normally use, and on your homework invest in it seriously. A strong submission with a thoughtful reflection document will serve you well for more than half of the process.
+
+Chunk record IDs (retrieval order, 1 = most relevant; top_k=3):
+  1. eb272f093e498f8599ebbc18087f6a3a1e7d5c918b6bbb01fd312e2b3c71a528
+  2. c7f750089024ac9f899b366f3709fe2cec0d59f823af0839635880c89efaa061
+  3. e0d9a32c6ebcae695ef6c571b3a8c3d54fa50a8c554bdbacfcd2fd61ee3592b8
+
+========================================================================
+Line 5 | query: 'Are AI coding tools allowed during the interviews?'
+------------------------------------------------------------------------
+Answer:
+Yes, AI coding tools are allowed during the interviews. The retrieved excerpts from the interview guide provide examples of how to prepare for the coding fundamentals, homework, and customer scoping roleplay, as well as how to prepare for the deep dive on AI engineering. The interviewer encourages using whatever coding tools the interviewee would normally use, and the interviewee is encouraged to bring their usual AI coding tools (such as Clause Code, Cursor, Copilot, etc.) configured and ready. The interviewer is watching how the interviewee works, not just what they ship, and the interviewee is expected to orient and plan before diving into code.
+
+Chunk record IDs (retrieval order, 1 = most relevant; top_k=3):
+  1. 73821936bb38ea0ca45d72314af372194237fde9782b719f3d186931264241b3
+  2. e0d9a32c6ebcae695ef6c571b3a8c3d54fa50a8c554bdbacfcd2fd61ee3592b8
+  3. c7f750089024ac9f899b366f3709fe2cec0d59f823af0839635880c89efaa061
+
+========================================================================
+Line 6 | query: 'What happens in the hiring manager conversation?'
+------------------------------------------------------------------------
+Answer:
+In the hiring manager conversation, the following information is provided:
+
+1. Recruiter screen: The recruiter screen is a 30-minute background, motivation, and mutual fit assessment. The candidate is asked to provide a detailed explanation of their motivation for pursuing a career in AI engineering and how they align with the company's values.
+
+2. Take-home assignment: The candidate is asked to build a data-grounded chat agent. The assignment is designed to test the candidate's programming fluency without ai assistance.
+
+3. Customer scoping roleplay: The candidate is asked to step into the role of a snowflake applied ai engineer meeting with a customer for the first time. The interviewer plays the customer, and the candidate is asked to respond to their questions.
+
+4. Customer scoping debrief: After the customer scoping roleplay, the candidate is asked to provide a debrief conversation about how the interaction went. The interviewer asks how the candidate thought the customer responded, and the candidate is asked to provide feedback.
+
+5. AI engineering deep dive: The candidate is asked to solve a problem by writing code live, and ai coding tools are fully encouraged. The candidate is observed throughout the process and asked to provide narration of their thinking out loud.
+
+6. Hiring manager conversation: The hiring manager is asked to orient and plan before diving into code. The candidate is asked how they orient and plan before diving into code. The interviewer is watching how the candidate works, not just what they ship.
+
+Chunk record IDs (retrieval order, 1 = most relevant; top_k=3):
+  1. e0d9a32c6ebcae695ef6c571b3a8c3d54fa50a8c554bdbacfcd2fd61ee3592b8
+  2. 73821936bb38ea0ca45d72314af372194237fde9782b719f3d186931264241b3
+  3. c7f750089024ac9f899b366f3709fe2cec0d59f823af0839635880c89efaa061
+
+========================================================================
+Line 7 | query: 'Where is the onsite?'
+------------------------------------------------------------------------
+Answer:
+The onsite stage of the Snowflake Applied AI Interview Guide is scheduled for 6 and 7 hours. The onsite stage is designed to be challenging but fair, with every stage being there for a reason, and every question being one we've thought carefully about. The onsite stage is designed to be a well-rounded picture of who you are as an engineer and as a colleague, and it's designed to surface a specific signal, such as your ability to understand and work with customers, your quality of work, and your ability to think critically and make decisions. The onsite stage is designed to be a two-way conversation, with you learning something real about us as well. The onsite stage is scheduled for 6 and 7 hours, and the onsite stage is designed to be a challenging but fair process.
+
+Chunk record IDs (retrieval order, 1 = most relevant; top_k=3):
+  1. 4a44b65c1ec067bff227d94ff993d50ea4427ff963f242f572cfc2cf74ac436a
+  2. 762f22bb6122ae36e6bd2d782b0f1f4e07f8143135214fcc41deda063605c2f3
+  3. 73821936bb38ea0ca45d72314af372194237fde9782b719f3d186931264241b3
+
+========================================================================
+Line 8 | query: 'How long is stage 2?'
+------------------------------------------------------------------------
+Answer:
+The rules for answering questions using retrieved document excerpts are:
+
+- Ground answers in the excerpts when they are relevant; prefer quoting or paraphrasing them.
+- If the excerpts do not contain enough information, say so clearly.
+- When helpful, refer to sources by file name (shown in excerpt headers).
+- Be concise unless the user asks for detail.
+
+In the case of stage 2, the retrieved excerpts are:
+
+[1] source=Snowflake Applied AI_  Interview Guide.pdf chunk_index=5
+Consistently find that candidates who are honest about what they don ' t know, what they ' d do differently, and where they ' ve struggled give us more confidence — not less. We ' re not looking for perfection. We ' re looking for self - awareness and a growth mindset. on the onsite stages 6 and 7 are in person where possible. bring your laptop with your usual development tools configured. We ' ll provide everything else. One last thing we ' ve designed this process to be challenging but fair. Every stage is there for a reason, and every question is one we ' ve thought carefully about. We want you to show us your best work — and we ' ve tried to give you everything you need to do that. Good luck. We ' re looking forward to the conversation.
+
+[2] source=Snowflake Applied AI_  Interview Guide.pdf chunk_index=3
+— not just after the happy path works. What we are looking for • solid programming fundamentals in your language of choice. • clean, readable code that handles edge cases thoughtfully. • clear narration of your thinking — we want to understand your decisions, not guess at them. • the ability to recognize and recover from mistakes without losing momentum. Stage 5 customer scoping roleplay remote · roleplay + debrief · 60 minutes what to expect you ' ll be given a scenario at the start of the call and asked to step into the role of a snowflake applied ai engineer meeting with a customer for the first time. The interviewer will play the customer. After approximately 45 minutes, we ' ll step out of the roleplay for a debrief conversation about how it went. How to prepare • resist the urge to
+
+Chunk record IDs (retrieval order, 1 = most relevant; top_k=3):
+  1. 4a44b65c1ec067bff227d94ff993d50ea4427ff963f242f572cfc2cf74ac436a
+  2. c7f750089024ac9f899b366f3709fe2cec0d59f823af0839635880c89efaa061
+  3. eb272f093e498f8599ebbc18087f6a3a1e7d5c918b6bbb01fd312e2b3c71a528
